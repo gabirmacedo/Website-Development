@@ -24,5 +24,5 @@ if (mysqli_query($conn, $query)) {
     echo "Cliente inserido com sucesso!";
 } else {
     echo "Erro ao inserir o cliente: " . mysqli_error($conn); 
-
+}
 ?>
