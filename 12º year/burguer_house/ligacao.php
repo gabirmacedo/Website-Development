@@ -1,10 +1,11 @@
 <?php
 $servidor = "localhost";
 $utilizador = "root";
-$palavra_passe = "";
+$palavra_passe = "root";
 $base_dados = "burger_house";
+$porta = 8889;
 
-$ligacao = mysqli_connect($servidor, $utilizador, $palavra_passe);
+$ligacao = mysqli_connect($servidor, $utilizador, $palavra_passe, "", $porta);
 
 if (!$ligacao) {
     die("Erro ao ligar ao servidor MySQL: " . mysqli_connect_error());
