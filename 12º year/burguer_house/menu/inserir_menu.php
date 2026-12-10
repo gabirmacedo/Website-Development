@@ -1,36 +1,93 @@
 <?php
-$host = "localhost";
-$user = "root";
-$pass = "root";
-$db   = "burger_house";
-$porta = 8889;
+require_once "../ligacao.php";
+require_once "../cabecalho.php";
 
-$conn = mysqli_connect($host, $user, $pass, $db, $porta);
-if (!$conn) {
-    die("Falha na conexão: " . mysqli_connect_error());
+$mensagem = "";
+$tipoMensagem = "";
+$categoriasValidas = ["hambúrguer", "acompanhamento", "bebida", "sobremesa"];
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $nome = trim($_POST["nome"] ?? "");
+    $categoria = trim($_POST["categoria"] ?? "");
+    $descricao = trim($_POST["descricao"] ?? "");
+    $preco = (float) ($_POST["preco"] ?? 0);
+
+    if ($nome === "" || !in_array($categoria, $categoriasValidas, true) || $descricao === "" || $preco <= 0) {
+        $mensagem = "Preencha nome, categoria válida, descrição e um preço superior a 0,00 €.";
+        $tipoMensagem = "error";
+    } else {
+        $nomeEsc = mysqli_real_escape_string($ligacao, $nome);
+        $catEsc = mysqli_real_escape_string($ligacao, $categoria);
+        $descEsc = mysqli_real_escape_string($ligacao, $descricao);
+
+        $sql = "INSERT INTO menu (nome, categoria, descricao, preco)
+                VALUES ('$nomeEsc', '$catEsc', '$descEsc', $preco)";
+
+        if (mysqli_query($ligacao, $sql)) {
+            $mensagem = "Produto inserido no menu com sucesso!";
+            $tipoMensagem = "success";
+        } else {
+            $mensagem = "Erro ao inserir produto: " . mysqli_error($ligacao);
+            $tipoMensagem = "error";
+        }
+    }
 }
-mysqli_set_charset($conn, "utf8mb4");
-echo "Conexão bem-sucedida!<br>";
+?>
 
-$query = "INSERT INTO menu (nome, categoria, descricao, preco) VALUES
-('Hambúrguer Clássico', 'hambúrguer', 'Hambúrguer de carne bovina com queijo, alface e tomate', 5.99),
-('Hambúrguer Vegetariano', 'hambúrguer', 'Hambúrguer de grão-de-bico com alface e tomate', 6.49),
-('Batatas Fritas', 'acompanhamento', 'Batatas fritas crocantes', 2.99),
-('Refrigerante', 'bebida', 'Refrigerante de cola em lata', 1.49),
-('Milkshake de Chocolate', 'bebida', 'Milkshake cremoso de chocolate', 3.99),
-('Salada Caesar', 'acompanhamento', 'Salada com alface, frango grelhado, croutons e molho Caesar', 4.99),
-('Hambúrguer de Frango', 'hambúrguer', 'Hambúrguer de frango grelhado com queijo, alface e tomate', 6.99),
-('Hambúrguer de Peixe', 'hambúrguer', 'Hambúrguer de peixe empanado com alface e molho tártaro', 7.49),
-('Onion Rings', 'acompanhamento', 'Anéis de cebola empanados e fritos', 3.49),
-('Suco Natural de Laranja', 'bebida', 'Suco natural de laranja fresco', 2.49),
-('Hambúrguer de Bacon', 'hambúrguer', 'Hambúrguer de carne bovina com bacon, queijo, alface e tomate', 7.99),
-('Hambúrguer de Cogumelos', 'hambúrguer', 'Hambúrguer de cogumelos grelhados com queijo, alface e tomate', 6.49)";
+<div class="page-header">
+    <div>
+        <h1>Inserir Produto do Menu</h1>
+        <p>Adicione um novo item ao catálogo da Burger House.</p>
+    </div>
+</div>
 
-if (mysqli_query($conn, $query)) {
-    echo "Menu inserido com sucesso!";
-} else {
-    echo "Erro ao inserir o menu: " . mysqli_error($conn);
-}
+<?php if ($mensagem !== "") : ?>
+<div class="alert alert-<?= $tipoMensagem === "success" ? "success" : "error" ?>">
+    <?= htmlspecialchars($mensagem) ?>
+</div>
+<?php endif; ?>
 
-mysqli_close($conn);
+<form method="post" action="" class="form-box">
+    <div class="form-group">
+        <label for="nome">Nome do produto <span class="req">*</span></label>
+        <input type="text" id="nome" name="nome" class="form-control" required maxlength="100"
+            value="<?= htmlspecialchars($_POST["nome"] ?? "") ?>">
+    </div>
+
+    <div class="form-group">
+        <label for="categoria">Categoria <span class="req">*</span></label>
+        <select id="categoria" name="categoria" class="form-control" required>
+            <option value="">-- Selecione uma categoria --</option>
+            <?php foreach ($categoriasValidas as $cat) : ?>
+            <option value="<?= htmlspecialchars($cat) ?>"
+                <?= (($_POST["categoria"] ?? "") === $cat) ? "selected" : "" ?>>
+                <?= ucfirst(htmlspecialchars($cat)) ?>
+            </option>
+            <?php endforeach; ?>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="descricao">Descrição <span class="req">*</span></label>
+        <input type="text" id="descricao" name="descricao" class="form-control" required maxlength="200"
+            value="<?= htmlspecialchars($_POST["descricao"] ?? "") ?>">
+    </div>
+
+    <div class="form-group">
+        <label for="preco">Preço (€) <span class="req">*</span></label>
+        <input type="number" id="preco" name="preco" class="form-control" step="0.01" min="0.01" required
+            value="<?= htmlspecialchars($_POST["preco"] ?? "") ?>">
+    </div>
+
+    <button type="submit" class="btn btn-primary">Guardar Produto</button>
+</form>
+
+<div class="back-row">
+    <a href="../index.php" class="btn btn-secondary">Voltar à Página Inicial</a>
+    <a href="../consultas/05_menu_categoria.php" class="btn btn-primary">Consultar Menu</a>
+</div>
+
+<?php
+require_once "../rodape.php";
+mysqli_close($ligacao);
 ?>

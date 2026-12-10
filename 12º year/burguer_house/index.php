@@ -1,83 +1,58 @@
 <?php
-$host = "localhost";
-$user = "root";
-$pass = "root";
-$db   = "burger_house";
-$porta = 8889;
-
-$conn = mysqli_connect($host, $user, $pass, $db, $porta);
-if (!$conn) {
-    die("Falha na conexão: " . mysqli_connect_error());
-}
-mysqli_set_charset($conn, "utf8mb4");
-
-$mensagem = "";
-$tipo_alerta = "";
-
+require_once "ligacao.php";
+require_once "cabecalho.php";
 ?>
-<!DOCTYPE html>
-<html lang="pt">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Burger House — Gestão de Hamburgueria</title>
-    <link rel="stylesheet" href="css/estilos.css">
-</head>
+<div class="page-header">
+    <div>
+        <h1>Bem-vindo à Burger House</h1>
+        <p>Gestão de clientes, cartões de pontos, produtos do menu e registo de compras.</p>
+    </div>
+</div>
 
-<body>
-
-    <header class="site-header">
-        <div class="container header-inner">
-            <a href="index.php" class="logo">
-                <span class="logo-icon">🍔</span>
-                <span class="logo-text">Burger House</span>
-            </a>
-
-            <nav class="main-nav" aria-label="Navegação Principal">
-                <ul class="nav-list">
-                    <a href="index.php" class="active">Início</a>
-                    <a href="cliente.php">Clientes</a>
-                    <a href="menu.php">Menu</a>
-                    <a href="compra.php">Comprar</a>
-                </ul>
-            </nav>
+<div class="cards-grid">
+    <article class="info-card">
+        <span class="pill">Inserção</span>
+        <h2>Inserir Cliente</h2>
+        <p>Registe novos clientes com nome, morada, contacto e e-mail.</p>
+        <div class="back-row">
+            <a href="clientes/inserir_cliente.php" class="btn btn-primary">Abrir Formulário</a>
         </div>
-    </header>
+    </article>
 
-    <section class="hero-section">
-        <div class="hero-wave-bg" aria-hidden="true"></div>
-        <div class="container hero-inner">
-            <div class="hero-content">
-                <h1>Escolhe aqui na <span class="text-red">Burger House</span><br>com rapidez e sabor!</h1>
-                <p>Navega facilmente entre os formulários de registo de clientes e produtos do menu para consultar
-                    discontos e menu.</p>
-
-                <div style="display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 1.25rem;">
-                    <a href="cliente.php" class="btn-pill btn-yellow">Se registre como Cliente</a>
-                    <a href="menu.php" class="btn-pill btn-yellow">Veja os nossos Produtos</a>
-                </div>
-            </div>
-
-            <div class="hero-visual">
-                <div class="hero-showcase-card">
-                    <img src="imagens/hero_burger.png" alt="Hambúrguer artesanal Burger House"
-                        onerror="this.style.display='none'">
-                </div>
-            </div>
+    <article class="info-card">
+        <span class="pill">Inserção</span>
+        <h2>Inserir Cartão de Pontos</h2>
+        <p>Associe um cartão de pontos, saldo inicial, estado e data de adesão a um cliente.</p>
+        <div class="back-row">
+            <a href="cartoes/inserir_cartao.php" class="btn btn-primary">Abrir Formulário</a>
         </div>
-    </section>
+    </article>
 
-    <main>
-    </main>
-
-    <footer class="site-footer">
-        <div class="container footer-inner">
-            <p><strong>Burger House</strong> — Enche sua barriga e os nosso bolsos</p>
-            <a href="index.php" class="footer-home-link">Página Inicial ↑</a>
+    <article class="info-card">
+        <span class="pill">Inserção</span>
+        <h2>Inserir Produto do Menu</h2>
+        <p>Adicione hambúrgueres, acompanhamentos, bebidas ou sobremesas com preço.</p>
+        <div class="back-row">
+            <a href="menu/inserir_menu.php" class="btn btn-primary">Abrir Formulário</a>
         </div>
-    </footer>
+    </article>
 
-</body>
+    <article class="info-card">
+        <span class="pill">Inserção</span>
+        <h2>Inserir Compra</h2>
+        <p>Registe compras indicando o cliente, o produto, a quantidade e a data/hora.</p>
+        <div class="back-row">
+            <a href="compras/inserir_compra.php" class="btn btn-primary">Abrir Formulário</a>
+        </div>
+    </article>
+</div>
 
-</html>
+<div class="back-row">
+    <a href="consultas/01_clientes.php" class="btn btn-secondary">Explorar Consultas SQL</a>
+</div>
+
+<?php
+require_once "rodape.php";
+mysqli_close($ligacao);
+?>
