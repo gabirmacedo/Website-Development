@@ -29,24 +29,25 @@ require_once __DIR__ . "/ligacao.php";
     <nav>
         <div class="menu-navegacao">
             <div class="grupo-links">
+                <span class="etiqueta-menu">Inserir:</span>
                 <a href="index.php" class="link-inicio">Início</a>
-                <a href="clientes/inserir_cliente.php">Cliente</a>
-                <a href="cartoes/inserir_cartao.php">Cartão</a>
-                <a href="menu/inserir_menu.php">Produto</a>
-                <a href="compras/inserir_compra.php">Compra</a>
+                <a href="clientes/inserir_cliente.php">Inserir Cliente</a>
+                <a href="cartoes/inserir_cartao.php">Inserir Cartão</a>
+                <a href="menu/inserir_menu.php">Inserir Produto</a>
+                <a href="compras/inserir_compra.php">Inserir Compra</a>
             </div>
             <div class="grupo-links">
                 <span class="etiqueta-menu">Consultas:</span>
-                <a href="consultas/01_clientes.php">Listar Clientes</a>
-                <a href="consultas/02_pesquisar_cliente.php">Pesquisar Cliente</a>
-                <a href="consultas/03_cartoes.php">Cartões</a>
-                <a href="consultas/04_pontos.php">Mais Pontos</a>
-                <a href="consultas/05_menu_categoria.php">Menu por Categoria</a>
-                <a href="consultas/06_compras_data.php">Compras por Data</a>
-                <a href="consultas/07_compras_cliente.php">Compras de Cliente</a>
-                <a href="consultas/08_total_cliente.php">Total por Cliente</a>
-                <a href="consultas/09_produtos_vendidos.php">Mais Vendidos</a>
-                <a href="consultas/10_clientes_sem_compras.php">Sem Compras</a>
+                <a href="consultas/01_clientes.php">01. Listar Clientes</a>
+                <a href="consultas/02_pesquisar_cliente.php">02. Pesquisar Cliente</a>
+                <a href="consultas/03_cartoes.php">03. Cartões</a>
+                <a href="consultas/04_pontos.php">04. Mais Pontos</a>
+                <a href="consultas/05_menu_categoria.php">05. Menu por Categoria</a>
+                <a href="consultas/06_compras_data.php">06. Compras por Data</a>
+                <a href="consultas/07_compras_cliente.php">07. Compras de Cliente</a>
+                <a href="consultas/08_total_cliente.php">08. Total por Cliente</a>
+                <a href="consultas/09_produtos_vendidos.php">09. Mais Vendidos</a>
+                <a href="consultas/10_clientes_sem_compras.php">10. Sem Compras</a>
             </div>
         </div>
     </nav>
@@ -91,7 +92,7 @@ require_once __DIR__ . "/ligacao.php";
     </main>
 
     <footer>
-        Burger House &copy; 2026 &mdash; Projeto da Gabi
+        Burger House &copy; 2026 &mdash; Projeto Prático PHP e MySQL
     </footer>
 
 </body>
