@@ -35,16 +35,6 @@ header {
     color: #ffd13b;
 }
 
-.logo-simbolo {
-    background-color: #d9232e;
-    color: #ffd13b;
-    font-weight: bold;
-    font-size: 20px;
-    padding: 10px 14px;
-    border-radius: 10px;
-    border: 2px solid #f5b700;
-}
-
 .logo-titulo {
     font-size: 24px;
     font-weight: bold;

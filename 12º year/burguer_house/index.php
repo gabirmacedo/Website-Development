@@ -16,7 +16,8 @@ require_once __DIR__ . "/ligacao.php";
     <header>
         <div class="topo">
             <a href="index.php" class="logo-area">
-                <span class="logo-simbolo"></span>
+                <span class="logo-simbolo"><img src="imagens/IMG_5310-scaled.jpg" height="100"
+                        alt="Burger House"></span>
                 <span>
                     <span class="logo-titulo">BURGER HOUSE</span>
                 </span>
@@ -89,8 +90,9 @@ require_once __DIR__ . "/ligacao.php";
         </section>
     </main>
 
+
     <footer>
-        Burger House &copy; 2026 &mdash; Projeto Prático PHP e MySQL
+        Burger House &copy; 2026 &mdash; Projeto da Gabi
     </footer>
 
 </body>
