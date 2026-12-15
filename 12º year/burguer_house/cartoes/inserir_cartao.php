@@ -1,141 +1,64 @@
 <?php
-require_once __DIR__ . "/../ligacao.php";
+$pasta = "../";
+include "../ligacao.php";
+include "../header.php";
 
 $mensagem = "";
-$classeMensagem = "";
 
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $idCliente = (int) ($_POST["id_cliente"] ?? 0);
-    $pontos = (int) ($_POST["pontos"] ?? 0);
-    $dataAdesao = trim($_POST["data_adesao"] ?? "");
-    $estado = (int) ($_POST["estado"] ?? 1);
+if (isset($_POST["guardar"])) {
+    $id_cliente = $_POST["id_cliente"];
+    $pontos = $_POST["pontos"];
+    $data_adesao = $_POST["data_adesao"];
+    $estado = $_POST["estado"];
 
-    if ($idCliente <= 0 || $dataAdesao === "" || $pontos < 0) {
-        $mensagem = "Erro: Selecione um cliente e preencha os pontos e a data de adesão.";
-        $classeMensagem = "mensagem-erro";
-    } else {
-        $dataEsc = mysqli_real_escape_string($ligacao, $dataAdesao);
-        $sql = "INSERT INTO cartao_pontos (id_cliente, estado, pontos, data_adesao)
-                VALUES ($idCliente, $estado, $pontos, '$dataEsc')";
-
+    if ($id_cliente != "" && $pontos != "" && $data_adesao != "") {
+        $sql = "INSERT INTO cartao_pontos (id_cliente, estado, pontos, data_adesao) 
+                VALUES ('$id_cliente', '$estado', '$pontos', '$data_adesao')";
         if (mysqli_query($ligacao, $sql)) {
-            $mensagem = "Sucesso: Cartão de pontos #" . $idCliente . " associado com sucesso.";
-            $classeMensagem = "mensagem-sucesso";
+            $mensagem = "<div class='sucesso'>Cartao de pontos criado com sucesso!</div>";
         } else {
-            $mensagem = "Erro ao inserir cartão (verifique se este cliente já tem cartão): " . mysqli_error($ligacao);
-            $classeMensagem = "mensagem-erro";
+            $mensagem = "<div class='erro'>Erro ao criar cartao: " . mysqli_error($ligacao) . "</div>";
         }
+    } else {
+        $mensagem = "<div class='erro'>Preencha todos os campos obrigatorios!</div>";
     }
 }
 
-$resClientes = mysqli_query($ligacao, "SELECT id_cliente, nome FROM cliente ORDER BY nome ASC");
+$sql_clientes = "SELECT c.id_cliente, c.nome 
+                 FROM cliente c 
+                 LEFT JOIN cartao_pontos cp ON c.id_cliente = cp.id_cliente 
+                 WHERE cp.id_cliente IS NULL 
+                 ORDER BY c.nome ASC";
+$res_clientes = mysqli_query($ligacao, $sql_clientes);
 ?>
-<!DOCTYPE html>
-<html lang="pt">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Burger House — Inserir Cartão de Pontos</title>
-    <link rel="stylesheet" href="../css/estilos.css">
-</head>
+<h2 class="titulo">Inserir Cartao de Pontos</h2>
+<?php echo $mensagem; ?>
 
-<body>
+<form method="POST" action="">
+    <label>Cliente (Numero do Cartao): *</label>
+    <select name="id_cliente" required>
+        <option value="">-- Escolha um cliente --</option>
+        <?php while ($linha = mysqli_fetch_assoc($res_clientes)) { ?>
+            <option value="<?php echo $linha['id_cliente']; ?>">
+                Cartao N. <?php echo $linha['id_cliente']; ?> - <?php echo $linha['nome']; ?>
+            </option>
+        <?php } ?>
+    </select>
 
-    <header>
-        <div class="topo">
-            <a href="../index.php" class="logo-area">
-                <span class="logo-simbolo"><img src="../imagens/IMG_5310-scaled.jpg" height="100"
-                        alt="Burger House"></span>
-                <span class="logo-titulo">BURGER HOUSE</span>
-            </a>
-            <a href="../index.php" class="botao botao-amarelo">Página Inicial</a>
-        </div>
-    </header>
+    <label>Pontos: *</label>
+    <input type="number" name="pontos" min="0" value="0" required>
 
-    <nav>
-        <div class="menu-navegacao">
-            <div class="grupo-links">
-                <a href="../index.php" class="link-inicio">Início</a>
-                <a href="../clientes/inserir_cliente.php">Cliente</a>
-                <a href="../cartoes/inserir_cartao.php">Cartão</a>
-                <a href="../menu/inserir_menu.php">Produto</a>
-                <a href="../compras/inserir_compra.php">Compra</a>
-            </div>
-            <div class="grupo-links">
-                <span class="etiqueta-menu">Consultas:</span>
-                <a href="../consultas/01_clientes.php">Listar Clientes</a>
-                <a href="../consultas/02_pesquisar_cliente.php">Pesquisar Cliente</a>
-                <a href="../consultas/03_cartoes.php">Cartões</a>
-                <a href="../consultas/04_pontos.php">Mais Pontos</a>
-                <a href="../consultas/05_menu_categoria.php">Menu por Categoria</a>
-                <a href="../consultas/06_compras_data.php">Compras por Data</a>
-                <a href="../consultas/07_compras_cliente.php">Compras de Cliente</a>
-                <a href="../consultas/08_total_cliente.php">Total por Cliente</a>
-                <a href="../consultas/09_produtos_vendidos.php">Mais Vendidos</a>
-                <a href="../consultas/10_clientes_sem_compras.php">Sem Compras</a>
-            </div>
-        </div>
-    </nav>
+    <label>Data de Adesao: *</label>
+    <input type="date" name="data_adesao" required>
 
-    <main>
-        <section class="conteudo">
-            <div class="cabecalho-pagina">
-                <h1>Inserir Cartão de Pontos</h1>
-                <p>Associe um cartão de pontos a um cliente.</p>
-            </div>
+    <label>Estado: *</label>
+    <select name="estado">
+        <option value="1">Activo</option>
+        <option value="0">Inactivo</option>
+    </select>
 
-            <?php if ($mensagem !== ""): ?>
-            <div class="mensagem <?= $classeMensagem ?>">
-                <?= htmlspecialchars($mensagem) ?>
-            </div>
-            <?php endif; ?>
+    <button type="submit" name="guardar">Criar Cartao</button>
+</form>
 
-            <form method="post" action="" class="formulario">
-                <div class="campo">
-                    <label for="id_cliente">Cliente / Número do Cartão <span class="obrigatorio">*</span></label>
-                    <select id="id_cliente" name="id_cliente" required>
-                        <option value="">-- Selecione o cliente --</option>
-                        <?php while ($cli = mysqli_fetch_assoc($resClientes)): ?>
-                        <option value="<?= (int) $cli["id_cliente"] ?>">
-                            Cartão #<?= (int) $cli["id_cliente"] ?> - <?= htmlspecialchars($cli["nome"]) ?>
-                        </option>
-                        <?php endwhile; ?>
-                    </select>
-                </div>
-
-                <div class="campo">
-                    <label for="pontos">Pontos <span class="obrigatorio">*</span></label>
-                    <input type="number" id="pontos" name="pontos" min="0" value="0" required>
-                </div>
-
-                <div class="campo">
-                    <label for="data_adesao">Data de adesão <span class="obrigatorio">*</span></label>
-                    <input type="date" id="data_adesao" name="data_adesao" value="<?= date("Y-m-d") ?>" required>
-                </div>
-
-                <div class="campo">
-                    <label for="estado">Estado <span class="obrigatorio">*</span></label>
-                    <select id="estado" name="estado" required>
-                        <option value="1">Ativo</option>
-                        <option value="0">Inativo</option>
-                    </select>
-                </div>
-
-                <button type="submit" class="botao">Associar Cartão</button>
-            </form>
-
-            <div class="voltar-inicio">
-                <a href="../index.php" class="botao botao-amarelo">Regressar à Página Inicial</a>
-            </div>
-        </section>
-    </main>
-
-    <footer>
-        Burger House &copy; 2026 &mdash; Projeto da Gabi
-    </footer>
-
-
-</body>
-
-</html>
+<?php include "../footer.php"; ?>

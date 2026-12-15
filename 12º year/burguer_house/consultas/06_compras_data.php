@@ -1,118 +1,45 @@
 <?php
-require_once __DIR__ . "/../ligacao.php";
+$pasta = "../";
+include "../ligacao.php";
+include "../header.php";
 
-$dataEscolhida = trim($_POST["data_compra"] ?? "");
-$resultado = null;
-
-if ($_SERVER["REQUEST_METHOD"] === "POST" && $dataEscolhida !== "") {
-    $dataEsc = mysqli_real_escape_string($ligacao, $dataEscolhida);
-    $sql = "SELECT co.id_compra,
-                   co.data_compra,
-                   co.quantidade,
-                   c.nome AS nome_cliente,
-                   m.nome AS nome_produto
-            FROM compra co
-            INNER JOIN cliente c ON co.id_cliente = c.id_cliente
-            INNER JOIN menu m ON co.id_menu = m.id_menu
-            WHERE DATE(co.data_compra) = '$dataEsc'
-            ORDER BY co.data_compra ASC";
-    $resultado = mysqli_query($ligacao, $sql);
+$data = "2026-02-10";
+if (isset($_POST["consultar"])) {
+    $data = $_POST["data"];
 }
+
+$sql = "SELECT cliente.nome AS nome_cliente, menu.nome AS nome_produto, compra.quantidade, compra.data_compra
+        FROM compra
+        INNER JOIN cliente ON compra.id_cliente = cliente.id_cliente
+        INNER JOIN menu ON compra.id_menu = menu.id_menu
+        WHERE DATE(compra.data_compra) = '$data'
+        ORDER BY compra.data_compra ASC";
+$resultado = mysqli_query($ligacao, $sql);
 ?>
-<!DOCTYPE html>
-<html lang="pt">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Burger House — Compras por Data</title>
-    <link rel="stylesheet" href="../css/estilos.css">
-</head>
+<h2 class="titulo">06. Compras por Data</h2>
 
-<body>
+<form method="POST" action="">
+    <label>Selecione a data:</label>
+    <input type="date" name="data" value="<?php echo $data; ?>" required>
+    <button type="submit" name="consultar">Consultar</button>
+</form>
 
-    <header>
-        <div class="topo">
-            <a href="../index.php" class="logo-area">
-                <span class="logo-simbolo"><img src="../imagens/IMG_5310-scaled.jpg" height="100"
-                        alt="Burger House"></span>
-                <span class="logo-titulo">BURGER HOUSE</span>
-            </a>
-            <a href="../index.php" class="botao botao-amarelo">Página Inicial</a>
-        </div>
-    </header>
+<div class="lista-cartoes">
+    <?php
+    if (mysqli_num_rows($resultado) > 0) {
+        while ($linha = mysqli_fetch_assoc($resultado)) {
+            echo "<div class='cartao'>";
+            echo "<h4>" . $linha['nome_produto'] . "</h4>";
+            echo "<p><strong>Cliente:</strong> " . $linha['nome_cliente'] . "</p>";
+            echo "<p><strong>Quantidade:</strong> " . $linha['quantidade'] . "</p>";
+            echo "<p><strong>Data/Hora:</strong> " . $linha['data_compra'] . "</p>";
+            echo "</div>";
+        }
+    } else {
+        echo "<div class='aviso'>Nao houve compras nesta data.</div>";
+    }
+    ?>
+</div>
 
-    <nav>
-        <div class="menu-navegacao">
-            <div class="grupo-links">
-                <a href="../index.php" class="link-inicio">Início</a>
-                <a href="../clientes/inserir_cliente.php">Cliente</a>
-                <a href="../cartoes/inserir_cartao.php">Cartão</a>
-                <a href="../menu/inserir_menu.php">Produto</a>
-                <a href="../compras/inserir_compra.php">Compra</a>
-            </div>
-            <div class="grupo-links">
-                <span class="etiqueta-menu">Consultas:</span>
-                <a href="../consultas/01_clientes.php">Listar Clientes</a>
-                <a href="../consultas/02_pesquisar_cliente.php">Pesquisar Cliente</a>
-                <a href="../consultas/03_cartoes.php">Cartões</a>
-                <a href="../consultas/04_pontos.php">Mais Pontos</a>
-                <a href="../consultas/05_menu_categoria.php">Menu por Categoria</a>
-                <a href="../consultas/06_compras_data.php">Compras por Data</a>
-                <a href="../consultas/07_compras_cliente.php">Compras de Cliente</a>
-                <a href="../consultas/08_total_cliente.php">Total por Cliente</a>
-                <a href="../consultas/09_produtos_vendidos.php">Mais Vendidos</a>
-                <a href="../consultas/10_clientes_sem_compras.php">Sem Compras</a>
-            </div>
-        </div>
-    </nav>
-
-    <main>
-        <section class="conteudo">
-            <div class="cabecalho-pagina">
-                <h1>Compras por Data</h1>
-                <p>Selecione uma data para apresentar os clientes, produtos, quantidades e datas das compras.</p>
-            </div>
-
-            <form method="post" action="" class="formulario">
-                <div class="campo">
-                    <label for="data_compra">Data</label>
-                    <input type="date" id="data_compra" name="data_compra"
-                        value="<?= htmlspecialchars($dataEscolhida) ?>" required>
-                </div>
-                <button type="submit" class="botao">Consultar Compras</button>
-            </form>
-
-            <?php if ($_SERVER["REQUEST_METHOD"] === "POST"): ?>
-            <?php if ($resultado && mysqli_num_rows($resultado) > 0): ?>
-            <div class="grelha-cartoes">
-                <?php while ($linha = mysqli_fetch_assoc($resultado)): ?>
-                <article class="cartao">
-                    <span class="etiqueta">Compra #<?= (int) $linha["id_compra"] ?></span>
-                    <h2><?= htmlspecialchars($linha["nome_produto"]) ?></h2>
-                    <ul>
-                        <li><strong>Cliente:</strong> <?= htmlspecialchars($linha["nome_cliente"]) ?></li>
-                        <li><strong>Quantidade:</strong> <?= (int) $linha["quantidade"] ?></li>
-                        <li><strong>Data:</strong> <?= htmlspecialchars($linha["data_compra"]) ?></li>
-                    </ul>
-                </article>
-                <?php endwhile; ?>
-            </div>
-            <?php else: ?>
-            <div class="mensagem mensagem-erro">Não foram encontradas compras na data selecionada.</div>
-            <?php endif; ?>
-            <?php endif; ?>
-
-            <div class="voltar-inicio">
-                <a href="../index.php" class="botao botao-amarelo">Regressar à Página Inicial</a>
-            </div>
-        </section>
-    </main>
-
-    <footer>
-        Burger House &copy; 2026 &mdash; Projeto da Gabi
-    </footer>
-
-</body>
-
-</html>
+<?php include "../footer.php"; ?>
